@@ -4,6 +4,7 @@
 
 export type Env = Cloudflare.Env & {
 	AI?: Ai;
+	DOMAINS?: string;
 	POLICY_AUD: string;
 	TEAM_DOMAIN: string;
 };

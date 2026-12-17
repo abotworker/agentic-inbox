@@ -9,11 +9,12 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
+	// Keep DOMAINS configured as a runtime variable in the Cloudflare dashboard.
+	"keep_vars": true,
 	"vars": {
 		// Production deploys must also define POLICY_AUD and TEAM_DOMAIN.
 		// TEAM_DOMAIN may be the base Access URL or the full /cdn-cgi/access/certs URL.
 		// The worker now fails closed outside local development if Access is not configured.
-		"DOMAINS": "example.com",
 		"WORKERS_AI_ENABLED": false,
 		"EMAIL_ADDRESSES": []
 	},

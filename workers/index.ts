@@ -87,8 +87,9 @@ app.use("/api/v1/mailboxes/:mailboxId/*", requireMailbox);
 // -- Config ---------------------------------------------------------
 
 app.get("/api/v1/config", (c) => {
-	const domainsRaw = c.env.DOMAINS || "";
-	const domains = domainsRaw.split(",").map((d) => d.trim()).filter(Boolean);
+	const domainsRaw = typeof c.env.DOMAINS === "string" ? c.env.DOMAINS : "";
+	const configuredDomains = domainsRaw.split(",").map((d) => d.trim()).filter(Boolean);
+	const domains = configuredDomains.length > 0 ? configuredDomains : ["example.com"];
 	const emailAddresses = c.env.EMAIL_ADDRESSES ?? [];
 	const workersAiEnabled = !!getWorkersAI(c.env);
 	console.info("[agentic-inbox:deployment-check]", {
