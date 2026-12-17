@@ -9,6 +9,7 @@ import { createRequestHandler } from "react-router";
 import { app as apiApp, receiveEmail } from "./index";
 import { EmailMCP } from "./mcp";
 import type { Env } from "./types";
+import { getWorkersAI } from "./lib/workers-ai";
 
 export { MailboxDO } from "./durableObject";
 export { EmailAgent } from "./agent";
@@ -95,6 +96,7 @@ app.route("/", apiApp);
 
 // Agent WebSocket routing - must be before React Router catch-all
 app.all("/agents/*", async (c) => {
+	if (!getWorkersAI(c.env)) return c.text("Workers AI is disabled", 404);
 	const response = await routeAgentRequest(c.req.raw, c.env);
 	if (response) return response;
 	return c.text("Agent not found", 404);

@@ -5,6 +5,9 @@
 import { Badge, Button, Input, Loader, useKumoToastManager } from "@cloudflare/kumo";
 import { RobotIcon, ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import api from "~/services/api";
+import { queryKeys } from "~/queries/keys";
 import { useParams } from "react-router";
 import { useMailbox, useUpdateMailbox } from "~/queries/mailboxes";
 
@@ -17,6 +20,12 @@ export default function SettingsRoute() {
 	const toastManager = useKumoToastManager();
 	const { data: mailbox } = useMailbox(mailboxId);
 	const updateMailboxMutation = useUpdateMailbox();
+	const { data: config } = useQuery({
+		queryKey: queryKeys.config,
+		queryFn: api.getConfig,
+		staleTime: Infinity,
+	});
+	const workersAiEnabled = config?.workersAiEnabled === true;
 
 	const [displayName, setDisplayName] = useState("");
 	const [agentPrompt, setAgentPrompt] = useState("");
@@ -35,7 +44,7 @@ export default function SettingsRoute() {
 		const settings = {
 			...mailbox.settings,
 			fromName: displayName,
-			agentSystemPrompt: agentPrompt.trim() || undefined,
+			...(workersAiEnabled ? { agentSystemPrompt: agentPrompt.trim() || undefined } : {}),
 		};
 		try {
 			await updateMailboxMutation.mutateAsync({ mailboxId, settings });
@@ -85,46 +94,48 @@ export default function SettingsRoute() {
 				</div>
 
 				{/* Agent System Prompt */}
-				<div className="rounded-lg border border-kumo-line bg-kumo-base p-5">
-					<div className="flex items-center justify-between mb-4">
-						<div className="flex items-center gap-2">
-							<RobotIcon size={16} weight="duotone" className="text-kumo-subtle" />
-							<span className="text-sm font-medium text-kumo-default">
-								AI Agent Prompt
-							</span>
-							{isCustomPrompt ? (
-								<Badge variant="primary">Custom</Badge>
-							) : (
-								<Badge variant="secondary">Default</Badge>
+				{workersAiEnabled && (
+					<div className="rounded-lg border border-kumo-line bg-kumo-base p-5">
+						<div className="flex items-center justify-between mb-4">
+							<div className="flex items-center gap-2">
+								<RobotIcon size={16} weight="duotone" className="text-kumo-subtle" />
+								<span className="text-sm font-medium text-kumo-default">
+									AI Agent Prompt
+								</span>
+								{isCustomPrompt ? (
+									<Badge variant="primary">Custom</Badge>
+								) : (
+									<Badge variant="secondary">Default</Badge>
+								)}
+							</div>
+							{isCustomPrompt && (
+								<Button
+									variant="ghost"
+									size="xs"
+									icon={<ArrowCounterClockwiseIcon size={14} />}
+									onClick={handleResetPrompt}
+								>
+									Reset to default
+								</Button>
 							)}
 						</div>
-						{isCustomPrompt && (
-							<Button
-								variant="ghost"
-								size="xs"
-								icon={<ArrowCounterClockwiseIcon size={14} />}
-								onClick={handleResetPrompt}
-							>
-								Reset to default
-							</Button>
-						)}
+						<p className="text-xs text-kumo-subtle mb-3">
+							Customize how the AI agent behaves for this mailbox.
+							Leave empty to use the built-in default prompt.
+						</p>
+						<textarea
+							value={agentPrompt}
+							onChange={(e) => setAgentPrompt(e.target.value)}
+							placeholder={PROMPT_PLACEHOLDER}
+							rows={12}
+							className="w-full resize-y rounded-lg border border-kumo-line bg-kumo-recessed px-3 py-2 text-xs text-kumo-default placeholder:text-kumo-subtle focus:outline-none focus:ring-1 focus:ring-kumo-ring font-mono leading-relaxed"
+						/>
+						<p className="text-xs text-kumo-subtle mt-2">
+							The prompt is sent as the system message to the AI model.
+							It controls the agent's personality, writing style, and behavior rules.
+						</p>
 					</div>
-					<p className="text-xs text-kumo-subtle mb-3">
-						Customize how the AI agent behaves for this mailbox.
-						Leave empty to use the built-in default prompt.
-					</p>
-					<textarea
-						value={agentPrompt}
-						onChange={(e) => setAgentPrompt(e.target.value)}
-						placeholder={PROMPT_PLACEHOLDER}
-						rows={12}
-						className="w-full resize-y rounded-lg border border-kumo-line bg-kumo-recessed px-3 py-2 text-xs text-kumo-default placeholder:text-kumo-subtle focus:outline-none focus:ring-1 focus:ring-kumo-ring font-mono leading-relaxed"
-					/>
-					<p className="text-xs text-kumo-subtle mt-2">
-						The prompt is sent as the system message to the AI model.
-						It controls the agent's personality, writing style, and behavior rules.
-					</p>
-				</div>
+				)}
 
 				{/* Save */}
 				<div className="flex justify-end">
