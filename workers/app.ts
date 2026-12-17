@@ -55,14 +55,14 @@ app.use("*", async (c, next) => {
 	// Fail closed in production if Access is not configured.
 	if (!POLICY_AUD || !TEAM_DOMAIN) {
 		return c.text(
-			"Cloudflare Access must be configured in production. Set POLICY_AUD and TEAM_DOMAIN.",
+			"生产环境尚未配置 Cloudflare Access。请设置 POLICY_AUD 和 TEAM_DOMAIN。",
 			500,
 		);
 	}
 
 	const token = c.req.header("cf-access-jwt-assertion");
 	if (!token) {
-		return c.text("Missing required CF Access JWT", 403);
+		return c.text("缺少 Cloudflare Access 登录凭证（JWT）。请从受保护的邮箱网址登录。", 403);
 	}
 
 	try {
@@ -73,7 +73,7 @@ app.use("*", async (c, next) => {
 			audience: POLICY_AUD,
 		});
 	} catch {
-		return c.text("Invalid or expired Access token", 403);
+		return c.text("Cloudflare Access 登录凭证无效或已过期，请重新登录。", 403);
 	}
 
 	// Authorization model note: once a teammate passes the shared Cloudflare
@@ -96,10 +96,10 @@ app.route("/", apiApp);
 
 // Agent WebSocket routing - must be before React Router catch-all
 app.all("/agents/*", async (c) => {
-	if (!getWorkersAI(c.env)) return c.text("Workers AI is disabled", 404);
+	if (!getWorkersAI(c.env)) return c.text("Workers AI 已关闭。", 404);
 	const response = await routeAgentRequest(c.req.raw, c.env);
 	if (response) return response;
-	return c.text("Agent not found", 404);
+	return c.text("找不到邮件助手。", 404);
 });
 
 // React Router catch-all: serves the SPA for all non-API routes

@@ -33,18 +33,18 @@ export function formatListDate(dateStr: string): string {
 
 	const now = new Date();
 	if (date.toDateString() === now.toDateString()) {
-		return date.toLocaleTimeString(undefined, {
+		return date.toLocaleTimeString("zh-CN", {
 			hour: "numeric",
 			minute: "2-digit",
 		});
 	}
 	if (date.getFullYear() === now.getFullYear()) {
-		return date.toLocaleDateString(undefined, {
+		return date.toLocaleDateString("zh-CN", {
 			month: "short",
 			day: "numeric",
 		});
 	}
-	return date.toLocaleDateString(undefined, {
+	return date.toLocaleDateString("zh-CN", {
 		month: "short",
 		day: "numeric",
 		year: "numeric",
@@ -59,7 +59,7 @@ export function formatDetailDate(dateStr: string): string {
 	const date = safeParse(dateStr);
 	if (!date) return dateStr;
 
-	return date.toLocaleDateString(undefined, {
+	return date.toLocaleDateString("zh-CN", {
 		weekday: "short",
 		month: "short",
 		day: "numeric",
@@ -76,7 +76,7 @@ export function formatShortDate(dateStr: string): string {
 	const date = safeParse(dateStr);
 	if (!date) return dateStr;
 
-	return date.toLocaleTimeString(undefined, {
+	return date.toLocaleTimeString("zh-CN", {
 		hour: "numeric",
 		minute: "2-digit",
 	});
@@ -89,12 +89,12 @@ export function formatShortDate(dateStr: string): string {
  * Uses explicit "en-US" locale for deterministic output on both browser
  * and Cloudflare Workers (which support `toLocaleString`).
  */
-export function formatQuotedDate(dateStr: string | undefined): string {
+export function formatQuotedDate(dateStr: string | undefined, locale = "en-US"): string {
 	if (!dateStr) return "";
 	const date = safeParse(dateStr);
 	if (!date) return dateStr;
 
-	return date.toLocaleString("en-US", {
+	return date.toLocaleString(locale, {
 		weekday: "short",
 		month: "short",
 		day: "numeric",

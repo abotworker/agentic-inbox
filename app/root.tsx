@@ -2,6 +2,7 @@
 // Licensed under the Apache 2.0 license found in the LICENSE file or at:
 //     https://opensource.org/licenses/Apache-2.0
 
+import { apiErrorZh } from "~/lib/zh-cn";
 import {
 	Button,
 	Empty,
@@ -77,7 +78,7 @@ const KumoLink = forwardRef<
 
 export function Layout({ children }: { children: React.ReactNode }) {
 	return (
-		<html lang="en">
+		<html lang="zh-CN">
 			<head>
 				<meta charSet="UTF-8" />
 				<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -88,7 +89,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 					sizes="48x48 32x32 16x16"
 				/>
 				<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-				<title>Agentic Inbox</title>
+				<title>Agentic Inbox 网页邮箱</title>
 				<Meta />
 				<Links />
 			</head>
@@ -127,19 +128,19 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: { error: unknown }) {
-	let title = "Something went wrong";
-	let description = "An unexpected error occurred. Please try again.";
+	let title = "出了点问题";
+	let description = "发生意外错误，请重试。";
 	let status: number | null = null;
 
 	if (isRouteErrorResponse(error)) {
 		status = error.status;
 		if (error.status === 404) {
-			title = "Page not found";
+			title = "找不到页面";
 			description =
-				"The page you're looking for doesn't exist or has been moved.";
+				"此页面不存在或已移至其他位置。";
 		} else {
-			title = `Error ${error.status}`;
-			description = error.statusText || description;
+			title = `错误（${error.status}）`;
+			description = apiErrorZh(error.status);
 		}
 	} else if (error instanceof Error && import.meta.env.DEV) {
 		description = error.message;
@@ -149,7 +150,7 @@ export function ErrorBoundary({ error }: { error: unknown }) {
 		<div className="flex items-center justify-center min-h-screen p-8">
 			<Empty
 				icon={<WarningIcon size={48} className="text-kumo-inactive" />}
-				title={status === 404 ? "404 — Page not found" : title}
+				title={status === 404 ? "404：找不到页面" : title}
 				description={description}
 				contents={
 					<Button
@@ -158,7 +159,7 @@ export function ErrorBoundary({ error }: { error: unknown }) {
 							window.location.href = "/";
 						}}
 					>
-						Go Home
+						返回首页
 					</Button>
 				}
 			/>

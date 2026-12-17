@@ -45,7 +45,7 @@ const DraftBody = z.object({
 
 // -- Helpers --------------------------------------------------------
 
-function slugify(text: string) { // can return "" for non-alphanumeric input
+function slugify(text: string) {
 	return text.toString().toLowerCase()
 		.replace(/\s+/g, "-").replace(/[^\w-]+/g, "")
 		.replace(/--+/g, "-").replace(/^-+/, "").replace(/-+$/, "");
@@ -282,9 +282,15 @@ app.post("/api/v1/mailboxes/:mailboxId/emails/:id/forward", handleForwardEmail);
 app.get("/api/v1/mailboxes/:mailboxId/folders", async (c: AppContext) => c.json(await c.var.mailboxStub.getFolders()));
 
 app.post("/api/v1/mailboxes/:mailboxId/folders", async (c: AppContext) => {
-	const { name } = (await c.req.json()) as { name: string };
-	const slug = slugify(name);
-	if (!slug) return c.json({ error: "Folder name must contain alphanumeric characters" }, 400);
+	const body = await c.req.json();
+	const name = typeof body?.name === "string" ? body.name.trim() : "";
+	if (!name || !/[\p{L}\p{N}]/u.test(name)) {
+		return c.json({ error: "Folder name must contain alphanumeric characters" }, 400);
+	}
+	// Keep existing ASCII IDs; use a unique URL-safe ID for multilingual names.
+	const slug = /[^\x00-\x7F]/.test(name)
+		? `folder-${crypto.randomUUID()}`
+		: slugify(name);
 	const f = await c.var.mailboxStub.createFolder(slug, name);
 	return f ? c.json(f, 201) : c.json({ error: "Folder with this name already exists" }, 409);
 });

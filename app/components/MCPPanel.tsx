@@ -9,7 +9,7 @@ import {
 	PlugsIcon,
 	WrenchIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 
 function CopyButton({ text }: { text: string }) {
@@ -26,7 +26,7 @@ function CopyButton({ text }: { text: string }) {
 	};
 
 	return (
-		<Tooltip content={copied ? "Copied!" : "Copy"} asChild>
+		<Tooltip content={copied ? "已复制" : "复制"} asChild>
 			<Button
 				variant="ghost"
 				shape="square"
@@ -39,29 +39,29 @@ function CopyButton({ text }: { text: string }) {
 					)
 				}
 				onClick={handleCopy}
-				aria-label="Copy to clipboard"
+				aria-label="复制到剪贴板"
 			/>
 		</Tooltip>
 	);
 }
 
 const TOOLS = [
-	{ name: "list_mailboxes", desc: "List all mailboxes" },
-	{ name: "list_emails", desc: "List emails in a folder" },
-	{ name: "get_email", desc: "Read a full email with body" },
-	{ name: "get_thread", desc: "Load a conversation thread" },
-	{ name: "search_emails", desc: "Search emails by query" },
-	{ name: "draft_reply", desc: "Draft a reply to an email" },
-	{ name: "send_reply", desc: "Send a reply" },
-	{ name: "send_email", desc: "Send a new email" },
-	{ name: "mark_email_read", desc: "Mark email as read/unread" },
-	{ name: "move_email", desc: "Move email to a folder" },
+	{ name: "list_mailboxes", desc: "列出所有邮箱" },
+	{ name: "list_emails", desc: "列出文件夹中的邮件" },
+	{ name: "get_email", desc: "读取邮件及其正文" },
+	{ name: "get_thread", desc: "加载邮件会话" },
+	{ name: "search_emails", desc: "按条件搜索邮件" },
+	{ name: "draft_reply", desc: "起草邮件回复" },
+	{ name: "send_reply", desc: "发送回复" },
+	{ name: "send_email", desc: "发送新邮件" },
+	{ name: "mark_email_read", desc: "标记邮件已读或未读" },
+	{ name: "move_email", desc: "将邮件移至文件夹" },
 ];
 
 export default function MCPPanel() {
 	const { mailboxId } = useParams<{ mailboxId: string }>();
-	const baseUrl =
-		typeof window !== "undefined" ? window.location.origin : "https://your-app.workers.dev";
+	const [baseUrl, setBaseUrl] = useState("");
+	useEffect(() => setBaseUrl(window.location.origin), []);
 	const mcpUrl = `${baseUrl}/mcp`;
 
 	return (
@@ -80,29 +80,26 @@ export default function MCPPanel() {
 						</div>
 						<div>
 							<h3 className="text-sm font-semibold text-kumo-default">
-								Connect via MCP
+								通过 MCP 连接
 							</h3>
 							<p className="text-xs text-kumo-subtle">
-								Model Context Protocol
+								模型上下文协议
 							</p>
 						</div>
 					</div>
 					<p className="text-xs text-kumo-subtle leading-relaxed">
-						This email agent exposes an MCP server so AI coding
-						assistants can manage your inbox directly — read emails,
-						search, draft replies, and send messages using natural
-						language.
+						你可以将 AI 编程助手连接到此 MCP 服务，用自然语言读取和搜索邮件、起草回复及发送邮件。
 					</p>
 				</div>
 
 				{/* MCP URL */}
 				<div className="space-y-1.5">
 					<label className="text-xs font-medium text-kumo-strong block">
-						Server URL
+						服务器地址
 					</label>
 					<div className="relative group">
 						<div className="absolute right-1.5 top-1/2 -translate-y-1/2">
-							<CopyButton text={mcpUrl} />
+							{baseUrl && <CopyButton text={mcpUrl} />}
 						</div>
 						<div className="bg-kumo-recessed text-kumo-default font-mono text-[11px] px-3 py-2.5 pr-10 rounded-lg border border-kumo-line break-all leading-relaxed">
 							{mcpUrl}
@@ -113,7 +110,7 @@ export default function MCPPanel() {
 				{/* Available tools */}
 				<div className="space-y-2">
 					<h4 className="text-xs uppercase tracking-wider font-semibold text-kumo-subtle px-0.5">
-						Available Tools
+						可用工具
 					</h4>
 					<div className="border border-kumo-line rounded-lg divide-y divide-kumo-line">
 						{TOOLS.map((tool) => (
