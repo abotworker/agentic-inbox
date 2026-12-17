@@ -90,7 +90,12 @@ app.get("/api/v1/config", (c) => {
 	const domainsRaw = c.env.DOMAINS || "";
 	const domains = domainsRaw.split(",").map((d) => d.trim()).filter(Boolean);
 	const emailAddresses = c.env.EMAIL_ADDRESSES ?? [];
-	return c.json({ domains, emailAddresses, workersAiEnabled: !!getWorkersAI(c.env) });
+	const workersAiEnabled = !!getWorkersAI(c.env);
+	console.info("[agentic-inbox:deployment-check]", {
+		marker: "workers-ai-off-debug-v1",
+		workersAiEnabled,
+	});
+	return c.json({ domains, emailAddresses, workersAiEnabled });
 });
 
 // -- Mailboxes ------------------------------------------------------
